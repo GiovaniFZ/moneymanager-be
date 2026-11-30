@@ -19,6 +19,7 @@ import com.givfnz.moneymanager.model.entities.UserModel;
 import com.givfnz.moneymanager.model.entities.IncomeModel.IncomeType;
 import com.givfnz.moneymanager.model.repositories.IncomeRepository;
 import com.givfnz.moneymanager.model.repositories.UserRepository;
+import com.givfnz.moneymanager.services.TokenService;
 
 @ExtendWith(MockitoExtension.class)
 class IncomeControllerTest {
@@ -28,6 +29,9 @@ class IncomeControllerTest {
 
     @Mock
     private IncomeRepository incomeRepository;
+
+    @Mock
+    private TokenService tokenService;
 
     @InjectMocks
     private UserController userController;
@@ -48,12 +52,15 @@ class IncomeControllerTest {
 
         income.setDescription("fake-income-description");
         income.setAmount(1000);
-        income.setIncome(IncomeType.FIXED);
+        income.setType(IncomeType.FIXED);
 
         when(userRepository.findById(user.getId()))
                 .thenReturn(Optional.of(user));
 
-        var response = incomeController.registerIncome(income, user.getId());
+        when(tokenService.verifyTokenAndReturnId("jwt")).thenReturn(user.getId().toString());
+
+        var response = incomeController.registerIncome(income, "jwt");
+        income.setUserId(userId);
 
         assertEquals(HttpStatus.CREATED.value(), response.getStatusCode().value());
         verify(incomeRepository).save(income);

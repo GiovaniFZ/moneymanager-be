@@ -5,6 +5,9 @@ import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -28,10 +31,17 @@ public class IncomeModel {
 
     @Column
     private UUID userId;
+
+    @NotBlank
     private String description;
+
+    @Positive
     private int amount;
+
     private UUID categoryId;
-    private IncomeType income;
+
+    @NotNull
+    private IncomeType type;
 
     @CreationTimestamp
     private LocalDateTime date;

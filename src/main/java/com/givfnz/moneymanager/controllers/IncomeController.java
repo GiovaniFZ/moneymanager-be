@@ -2,6 +2,7 @@ package com.givfnz.moneymanager.controllers;
 
 import java.util.UUID;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -14,21 +15,26 @@ import com.givfnz.moneymanager.model.entities.IncomeModel;
 import com.givfnz.moneymanager.model.entities.UserModel;
 import com.givfnz.moneymanager.model.repositories.IncomeRepository;
 import com.givfnz.moneymanager.model.repositories.UserRepository;
+import com.givfnz.moneymanager.services.TokenService;
 
 @RestController
 @RequestMapping(value = "/api/income")
 public class IncomeController {
     private UserRepository userRepository;
     private IncomeRepository incomeRepository;
+    private TokenService tokenService;
 
-    public IncomeController(UserRepository userRepository, IncomeRepository incomeRepository) {
+    public IncomeController(UserRepository userRepository, IncomeRepository incomeRepository, TokenService tokenService) {
         this.userRepository = userRepository;
         this.incomeRepository = incomeRepository;
+        this.tokenService = tokenService;
     }
 
     @PostMapping("/create")
-    public ResponseEntity<IncomeModel> registerIncome(@RequestBody IncomeModel incomeModel, @RequestHeader UUID id) {
-        var user = verifyIfUserExists(id);
+    public ResponseEntity<IncomeModel> registerIncome(@Valid @RequestBody IncomeModel incomeModel,
+            @RequestHeader("Authorization") String authHeader) {
+        String id = this.tokenService.verifyTokenAndReturnId(authHeader);
+        var user = verifyIfUserExists(UUID.fromString(id));
         createIncome(user, incomeModel);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
@@ -40,7 +46,13 @@ public class IncomeController {
     }
 
     private void createIncome(UserModel user, IncomeModel incomeModel) {
-        this.incomeRepository.save(incomeModel);
+        IncomeModel income = new IncomeModel();
+        income.setDescription(incomeModel.getDescription());
+        income.setAmount(incomeModel.getAmount());
+        income.setCategoryId(incomeModel.getCategoryId());
+        income.setType(incomeModel.getType());
+        income.setUserId(user.getId());
+        this.incomeRepository.save(income);
     }
 
 }
