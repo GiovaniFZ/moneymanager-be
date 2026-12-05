@@ -52,7 +52,7 @@ class IncomeControllerTest {
 
         income.setDescription("fake-income-description");
         income.setAmount(1000);
-        income.setType(IncomeType.FIXED);
+        income.setIncomeType(IncomeType.RECEIPT);
 
         when(userRepository.findById(user.getId()))
                 .thenReturn(Optional.of(user));

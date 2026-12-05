@@ -19,10 +19,14 @@ import lombok.Data;
 @Entity(name = "tb_income")
 public class IncomeModel {   
 
-    public enum IncomeType {
+    public enum PeriodType {
         FIXED,
-        VARIABLE,
-        EXTRA
+        VARIABLE
+    }
+
+    public enum IncomeType {
+        PAYMENT,
+        RECEIPT
     }
 
     @Id
@@ -41,7 +45,10 @@ public class IncomeModel {
     private UUID categoryId;
 
     @NotNull
-    private IncomeType type;
+    private IncomeType incomeType;
+
+    @NotNull
+    private PeriodType periodType;
 
     @CreationTimestamp
     private LocalDateTime date;

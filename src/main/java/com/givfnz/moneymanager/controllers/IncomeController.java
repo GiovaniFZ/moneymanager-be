@@ -24,7 +24,8 @@ public class IncomeController {
     private IncomeRepository incomeRepository;
     private TokenService tokenService;
 
-    public IncomeController(UserRepository userRepository, IncomeRepository incomeRepository, TokenService tokenService) {
+    public IncomeController(UserRepository userRepository, IncomeRepository incomeRepository,
+            TokenService tokenService) {
         this.userRepository = userRepository;
         this.incomeRepository = incomeRepository;
         this.tokenService = tokenService;
@@ -50,8 +51,9 @@ public class IncomeController {
         income.setDescription(incomeModel.getDescription());
         income.setAmount(incomeModel.getAmount());
         income.setCategoryId(incomeModel.getCategoryId());
-        income.setType(incomeModel.getType());
+        income.setIncomeType(incomeModel.getIncomeType());
         income.setUserId(user.getId());
+        income.setPeriodType(incomeModel.getPeriodType());
         this.incomeRepository.save(income);
     }
 
