@@ -4,6 +4,7 @@ import com.givfnz.moneymanager.model.entities.UserModel;
 import com.givfnz.moneymanager.model.repositories.UserRepository;
 import com.givfnz.moneymanager.services.PasswordService;
 import com.givfnz.moneymanager.services.TokenService;
+import com.givfnz.moneymanager.view.UserView;
 
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,6 +23,7 @@ public class UserController {
     private UserRepository userRepository;
     private PasswordService passwordService;
     private TokenService tokenService;
+    private UserView userView;
 
     public UserController(UserRepository userRepository, PasswordService passwordService, TokenService tokenService) {
         this.userRepository = userRepository;
@@ -58,7 +60,8 @@ public class UserController {
         var user = verifyUserForSignIn(userRequest);
         verifyIfPasswordMatches(userRequest, user);
         String jwt = generateJWT(user);
-        return ResponseEntity.ok(Map.of("access_token", jwt));
+        userView = new UserView();
+        return userView.showLogin(jwt);
     }
 
     private UserModel verifyUserForSignIn(UserModel userRequest) {
