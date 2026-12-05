@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -65,4 +67,27 @@ class IncomeControllerTest {
         assertEquals(HttpStatus.CREATED.value(), response.getStatusCode().value());
         verify(incomeRepository).save(income);
     }
+
+    @Test
+    void shouldFindIncomesByUserId() {
+        var user = new UserModel();
+        var income = new IncomeModel();
+        var userId = new UUID(0, 10);
+        user.setId(userId);
+        income.setUserId(userId);
+        income.setCreatedAt(LocalDateTime.of(2026, 1, 1, 0, 0));
+        income.setAmount(1000);
+        income.setIncomeType(IncomeType.RECEIPT);
+
+        when(userRepository.findById(user.getId()))
+                .thenReturn(Optional.of(user));
+        when(tokenService.verifyTokenAndReturnId("jwt")).thenReturn(user.getId().toString());
+        when(incomeRepository.findByUserId(userId)).thenReturn(List.of(income));
+
+        var response = incomeController.getUserIncomes(1, 2026, "jwt");
+
+        assertEquals(HttpStatus.OK.value(), response.getStatusCode().value());
+        assertEquals(1000, response.getBody().get("monthlyResult"));
+    }
+
 }

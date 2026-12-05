@@ -17,3 +17,22 @@ Content-Type: application/json
     "email": "giovanifinazzi@gmail.com",
     "password": "12345678"
 }
+@authToken = {{login.response.body.access_token}}
+###
+
+# @name createIncome
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+    "amount": 2200,
+    "description": "Pagamento",
+    "type": "FIXED"
+}
+
+### 
+# @name getIncomesByUserId
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+GET {{baseUrl}}/api/income/get/1
