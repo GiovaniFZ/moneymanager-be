@@ -11,6 +11,8 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -41,6 +43,9 @@ class IncomeControllerTest {
     @InjectMocks
     private IncomeController incomeController;
 
+    @Captor
+    private ArgumentCaptor<IncomeModel> incomeCaptor;
+
     @Test
     void shouldCreateIncomeIfUserExists() {
         var user = new UserModel();
@@ -65,7 +70,12 @@ class IncomeControllerTest {
         income.setUserId(userId);
 
         assertEquals(HttpStatus.CREATED.value(), response.getStatusCode().value());
-        verify(incomeRepository).save(income);
+
+        verify(incomeRepository).save(incomeCaptor.capture());
+
+        IncomeModel incomeCaptured = incomeCaptor.getValue();
+        assertEquals(1000, incomeCaptured.getAmount());
+        assertEquals("fake-income-description", incomeCaptured.getDescription());
     }
 
     @Test
