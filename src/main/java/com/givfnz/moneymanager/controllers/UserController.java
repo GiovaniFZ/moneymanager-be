@@ -40,7 +40,7 @@ public class UserController {
     }
 
     private void verifyUserForRegister(UserModel userRequest) {
-        var user = this.userRepository.findByEmail(userRequest.getEmail());
+        var user = this.userRepository.findByName(userRequest.getName());
         if (user != null) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "User already exists");
         }
@@ -65,7 +65,7 @@ public class UserController {
     }
 
     private UserModel verifyUserForSignIn(UserModel userRequest) {
-        var user = this.userRepository.findByEmail(userRequest.getEmail());
+        var user = this.userRepository.findByName(userRequest.getName());
         if (user == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User was not found");
         }

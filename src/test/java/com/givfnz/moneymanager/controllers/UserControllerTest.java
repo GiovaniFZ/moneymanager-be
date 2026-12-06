@@ -43,7 +43,7 @@ class UserControllerTest {
         user.setEmail("giovani@example.com");
         user.setPassword("plain-password");
 
-        when(userRepository.findByEmail(user.getEmail())).thenReturn(null);
+        when(userRepository.findByName(user.getName())).thenReturn(null);
         when(passwordService.hash("plain-password")).thenReturn("hashed-password");
 
         var response = userController.registerUser(user);
@@ -59,7 +59,7 @@ class UserControllerTest {
         userRequest.setEmail("giovani@example.com");
         userRequest.setPassword("plain-password");
 
-        when(userRepository.findByEmail(userRequest.getEmail())).thenReturn(new UserModel());
+        when(userRepository.findByName(userRequest.getName())).thenReturn(new UserModel());
 
         var exception = assertThrows(
                 ResponseStatusException.class,
@@ -73,14 +73,14 @@ class UserControllerTest {
     @Test
     void shouldLoginSuccessfully() {
         var userRequest = new UserModel();
-        userRequest.setEmail("giovani@example.com");
         userRequest.setPassword("plain-password");
+        userRequest.setName("Giovani");
 
         var user = new UserModel();
-        user.setEmail(userRequest.getEmail());
+        user.setName(userRequest.getName());
         user.setPassword("hashed-password");
 
-        when(userRepository.findByEmail(userRequest.getEmail())).thenReturn(user);
+        when(userRepository.findByName(userRequest.getName())).thenReturn(user);
         when(passwordService.matches(userRequest.getPassword(), user.getPassword())).thenReturn(true);
         when(tokenService.generate(user)).thenReturn("jwt");
 
@@ -91,14 +91,14 @@ class UserControllerTest {
     @Test
     void shouldNotLoginWithWrongCredentials() {
         var userRequest = new UserModel();
-        userRequest.setEmail("giovani@example.com");
+        userRequest.setName("Giovani");
         userRequest.setPassword("plain-password");
 
         var user = new UserModel();
-        user.setEmail(userRequest.getEmail());
+        user.setName(userRequest.getName());
         user.setPassword("wrong-password");
 
-        when(userRepository.findByEmail(userRequest.getEmail())).thenReturn(user);
+        when(userRepository.findByName(userRequest.getName())).thenReturn(user);
         when(passwordService.matches(userRequest.getPassword(), user.getPassword())).thenReturn(false);
 
         var exception = assertThrows(
