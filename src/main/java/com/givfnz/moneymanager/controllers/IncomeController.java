@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.givfnz.moneymanager.model.entities.IncomeModel;
 import com.givfnz.moneymanager.model.entities.UserModel;
+import com.givfnz.moneymanager.model.mappers.IncomeMapper;
 import com.givfnz.moneymanager.model.repositories.IncomeRepository;
 import com.givfnz.moneymanager.model.repositories.UserRepository;
 import com.givfnz.moneymanager.services.TokenService;
@@ -31,12 +32,14 @@ public class IncomeController {
     private IncomeRepository incomeRepository;
     private TokenService tokenService;
     private IncomeView incomeView;
+    private IncomeMapper incomeMapper;
 
     public IncomeController(UserRepository userRepository, IncomeRepository incomeRepository,
-            TokenService tokenService) {
+            TokenService tokenService, IncomeMapper incomeMapper) {
         this.userRepository = userRepository;
         this.incomeRepository = incomeRepository;
         this.tokenService = tokenService;
+        this.incomeMapper = incomeMapper;
     }
 
     @PostMapping("/create")
@@ -55,13 +58,8 @@ public class IncomeController {
     }
 
     private void createIncome(UserModel user, IncomeModel incomeModel) {
-        IncomeModel income = new IncomeModel();
-        income.setDescription(incomeModel.getDescription());
-        income.setAmount(incomeModel.getAmount());
-        income.setCategoryId(incomeModel.getCategoryId());
-        income.setIncomeType(incomeModel.getIncomeType());
+        IncomeModel income = incomeMapper.toEntity(incomeModel);
         income.setUserId(user.getId());
-        income.setPeriodType(incomeModel.getPeriodType());
         income.setCreatedAt(LocalDateTime.now());
         income.setUpdatedAt(LocalDateTime.now());
         this.incomeRepository.save(income);
