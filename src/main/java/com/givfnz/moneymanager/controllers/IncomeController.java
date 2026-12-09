@@ -9,7 +9,9 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -63,6 +65,29 @@ public class IncomeController {
         income.setCreatedAt(LocalDateTime.now());
         income.setUpdatedAt(LocalDateTime.now());
         this.incomeRepository.save(income);
+    }
+
+    private void verifyIfIncomeIsFromUser(UUID incomeId, String userId) {
+        IncomeModel income = this.incomeRepository.findById(incomeId)
+                .orElseThrow(() -> new Error("Income does not exist"));
+        if (income.getUserId().toString().equals(userId)) {
+            return;
+        }
+        throw new Error("User cannot delete this income.");
+    }
+
+    @DeleteMapping("{incomeId}")
+    public ResponseEntity<IncomeModel> deleteUserIncomeById(@RequestHeader("Authorization") String authHeader,
+            @PathVariable UUID incomeId) {
+        String userId = this.tokenService.verifyTokenAndReturnId(authHeader);
+        verifyIfUserExists(UUID.fromString(userId));
+        verifyIfIncomeIsFromUser(incomeId, userId);
+        deleteIncome(incomeId);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    private void deleteIncome(UUID id) {
+        this.incomeRepository.deleteById(id);
     }
 
     @GetMapping
