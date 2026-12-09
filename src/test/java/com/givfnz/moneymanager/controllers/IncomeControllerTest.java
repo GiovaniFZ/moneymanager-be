@@ -21,6 +21,7 @@ import org.springframework.http.HttpStatus;
 import com.givfnz.moneymanager.model.entities.IncomeModel;
 import com.givfnz.moneymanager.model.entities.UserModel;
 import com.givfnz.moneymanager.model.entities.IncomeModel.IncomeType;
+import com.givfnz.moneymanager.model.mappers.IncomeMapper;
 import com.givfnz.moneymanager.model.repositories.IncomeRepository;
 import com.givfnz.moneymanager.model.repositories.UserRepository;
 import com.givfnz.moneymanager.services.TokenService;
@@ -33,6 +34,9 @@ class IncomeControllerTest {
 
     @Mock
     private IncomeRepository incomeRepository;
+
+    @Mock
+    private IncomeMapper incomeMapper;
 
     @Mock
     private TokenService tokenService;
@@ -65,15 +69,16 @@ class IncomeControllerTest {
                 .thenReturn(Optional.of(user));
 
         when(tokenService.verifyTokenAndReturnId("jwt")).thenReturn(user.getId().toString());
+        when(incomeMapper.toEntity(income)).thenReturn(income);
 
         var response = incomeController.registerIncome(income, "jwt");
-        income.setUserId(userId);
 
         assertEquals(HttpStatus.CREATED.value(), response.getStatusCode().value());
 
         verify(incomeRepository).save(incomeCaptor.capture());
 
         IncomeModel incomeCaptured = incomeCaptor.getValue();
+        assertEquals(userId, incomeCaptured.getUserId());
         assertEquals(1000, incomeCaptured.getAmount());
         assertEquals("fake-income-description", incomeCaptured.getDescription());
     }
