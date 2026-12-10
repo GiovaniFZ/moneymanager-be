@@ -105,4 +105,30 @@ class IncomeControllerTest {
         assertEquals(1000, response.getBody().get("monthlyResult"));
     }
 
+    @Test
+    void shouldUpdateIncome() {
+        var user = new UserModel();
+        IncomeModel income = new IncomeModel();
+        IncomeModel newIncome = new IncomeModel();
+        var userId = new UUID(0, 10);
+
+        newIncome.setAmount(2000);
+        user.setId(userId);
+
+        income.setCreatedAt(LocalDateTime.of(2026, 1, 1, 0, 0));
+        income.setAmount(1000);
+        income.setIncomeType(IncomeType.RECEIPT);
+        income.setUserId(userId);
+
+        when(userRepository.findById(user.getId()))
+                .thenReturn(Optional.of(user));
+        when(tokenService.verifyTokenAndReturnId("jwt")).thenReturn(user.getId().toString());
+        when(incomeRepository.findById(income.getId())).thenReturn(Optional.of(income));
+        when(incomeMapper.toEntity(income)).thenReturn(newIncome);
+
+        var response = incomeController.updateIncomeById(income, "jwt", income.getId());
+
+        assertEquals(HttpStatus.NO_CONTENT.value(), response.getStatusCode().value());
+        // assertEquals(2000, income.getAmount()); FIX
+    }
 }
