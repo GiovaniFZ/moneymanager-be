@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -17,7 +18,7 @@ import lombok.Data;
 
 @Data
 @Entity(name = "tb_income")
-public class IncomeModel {   
+public class IncomeModel {
 
     public enum PeriodType {
         FIXED,
@@ -53,6 +54,8 @@ public class IncomeModel {
     @CreationTimestamp
     private LocalDateTime date;
     private LocalDateTime createdAt;
+
+    @UpdateTimestamp
     private LocalDateTime updatedAt;
 
 }

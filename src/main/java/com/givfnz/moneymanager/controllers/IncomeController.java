@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 
 import org.apache.catalina.connector.Response;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -68,14 +70,14 @@ public class IncomeController {
         return incomeView.showUserIncomes(userIncomes, month, year);
     }
 
-    @PatchMapping("{incomeId}")
-    public ResponseEntity<IncomeMapper> updateIncomeById(@Valid @RequestBody IncomeModel incomeModel,
+    @PutMapping("{incomeId}")
+    public ResponseEntity<IncomeMapper> updateIncomeById(@Valid @RequestBody IncomeModel updatedData,
             @RequestHeader("Authorization") String authHeader,
             @PathVariable UUID incomeId) {
         String userId = this.tokenService.verifyTokenAndReturnId(authHeader);
         verifyIfUserExists(UUID.fromString(userId));
-        verifyIfIncomeIsFromUser(incomeId, userId);
-        updateIncome(incomeId, incomeModel);
+        IncomeModel source = verifyIfIncomeIsFromUser(incomeId, userId);
+        updateIncome(source, updatedData);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
@@ -107,22 +109,23 @@ public class IncomeController {
         this.incomeRepository.save(income);
     }
 
-    private void updateIncome(UUID incomeId, IncomeModel incomeModel) {
-        IncomeModel income = incomeMapper.toEntity(incomeModel);
-        income.setUpdatedAt(LocalDateTime.now());
-        income.setId(incomeId);
-        this.incomeRepository.save(income);
+    private void updateIncome(IncomeModel existing, IncomeModel updatedData) {
+        updatedData.setId(existing.getId());
+        updatedData.setUserId(existing.getUserId());
+        updatedData.setUpdatedAt(LocalDateTime.now());
+        this.incomeMapper.updateEntity(updatedData, existing);
+        this.incomeRepository.save(existing);
     }
 
     private void deleteIncome(UUID id) {
         this.incomeRepository.deleteById(id);
     }
 
-    private void verifyIfIncomeIsFromUser(UUID incomeId, String userId) {
+    private IncomeModel verifyIfIncomeIsFromUser(UUID incomeId, String userId) {
         IncomeModel income = this.incomeRepository.findById(incomeId)
                 .orElseThrow(() -> new Error("Income does not exist"));
         if (income.getUserId().toString().equals(userId)) {
-            return;
+            return income;
         }
         throw new Error("The user does not own this income.");
     }
